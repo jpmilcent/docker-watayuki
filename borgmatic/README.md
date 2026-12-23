@@ -16,7 +16,7 @@ Il est nécessaire de créer une clé SSH pour l'accès au serveur de sauvegarde
 chmod 700 ssh
 
 # Générer la clé dédiée (sans passphrase pour permettre les sauvegardes automatisées sans intervention humaine)
-ssh-keygen -t ed25519 -f ./ssh/id_ed25519 -N "" -C "borgmatic@yilgarn"
+ssh-keygen -t ed25519 -f ./ssh/id_ed25519 -N "" -C "borgmatic@<nom-du-serveur>"
 
 # Ajuster les permissions de la clé privée
 chmod 600 ./ssh/id_ed25519
