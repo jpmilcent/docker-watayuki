@@ -1,0 +1,11 @@
+[Unit]
+Description=Sauvegardes des stacks Docker et Borgmatic
+Wants=network-online.target
+Requires=docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/admin/docker
+TimeoutStartSec=infinity
+ExecStart=/usr/bin/flock --nonblock /run/lock/docker-stacks-backup.lock /usr/bin/bash /home/admin/docker/shared/run-backups.sh

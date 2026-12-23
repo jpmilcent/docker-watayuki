@@ -1,0 +1,39 @@
+location:
+    # Chemins à sauvegarder (vus depuis l'intérieur du conteneur)
+    source_directories:
+        - /mnt/source/etc
+        - /mnt/source/home/admin
+        - /mnt/source/usr/local/bin
+        - /mnt/source/usr/local/sbin
+        - /mnt/source/var/lib/aide/aide.db
+        - /mnt/source/var/backups/aide
+        - /mnt/source/var/backups/pkg-list
+
+    # Adresse du dépôt Borg sur la Storage Box Hetzner (port 23 obligatoire)
+    # Remplacez uXXXXXX-subX par votre identifiant Hetzner du sous-utilisateur
+    repositories:
+        - ssh://uXXXXXX-subX@uXXXXXX-subX.your-storagebox.de:23/./
+
+    # Exclusions globales si nécessaire
+    exclude_patterns:
+        - '*/cache/*'
+        - '*/.cache/*'
+        - '*/tmp/*'
+
+storage:
+    # Type de chiffrement (recommandé : repokey-blake2 ou keyfile)
+    encryption_mode: repokey-blake2
+    # Compression (zstd offre un excellent ratio vitesse/taux)
+    compression: zstd,3
+
+retention:
+    keep_daily: 7
+    keep_weekly: 4
+    keep_monthly: 6
+    keep_yearly: 1
+
+consistency:
+    checks:
+        - repository
+        - archives
+    check_frequency: 1-month

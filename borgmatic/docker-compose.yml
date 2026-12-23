@@ -1,0 +1,24 @@
+services:
+  borgmatic:
+    build:
+      context: ./build
+      dockerfile: Dockerfile
+    image: borgmatic-debian13:local
+    container_name: borgmatic-watayuki
+    restart: "no"
+    environment:
+      - TZ=Europe/Paris
+    volumes:
+      - ./config:/etc/borgmatic
+      - ./ssh:/root/.ssh:ro
+      # Montez ici les dossiers de l'hôte que vous souhaitez sauvegarder
+      - /etc:/mnt/source/etc:ro
+      - /home/admin:/mnt/source/home/admin:ro
+      - /usr/local/bin:/mnt/source/usr/local/bin:ro
+      - /usr/local/sbin:/mnt/source/usr/local/sbin:ro
+      - /var/lib/aide:/mnt/source/var/lib/aide:ro
+      - /var/backups/aide:/mnt/source/var/backups/aide:ro
+      - /var/backups/pkg-list:/mnt/source/var/backups/pkg-list:ro
+    # Options pour permettre à borg de gérer correctement les permissions et les attributs étendus
+    cap_add:
+      - DAC_READ_SEARCH

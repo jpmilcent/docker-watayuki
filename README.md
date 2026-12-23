@@ -53,6 +53,32 @@ rsync -av --delete-excluded \
   1. Créer un réseau "nginx-proxy" : `docker network create nginx-proxy`
   2. Lancer les docker-compose à l'aide de la commande : `docker-compose up -d`
 
+## Sauvegardes automatisées
+
+Les scripts `backup.sh` des stacks produisent des sauvegardes locales de leurs données. Le lanceur `shared/run-backups.sh` recherche ces scripts dans les dossiers de premier niveau de `/home/admin/docker/`, à l'exception de `shared/` et `archives/`, puis les exécute séquentiellement. Si un script échoue, les autres sont tout de même tentés et Borgmatic est lancé mais l'unité systemd termine alors en échec.
+
+Le service systemd exécute le lanceur puis Borgmatic une fois par jour à 03:00. Il utilise le Docker Engine système et s'exécute en tant que `root`. Avant de l'activer, vérifier que Docker et le plugin Docker Compose sont installés, que les stacks sont déployées sous `/home/admin/docker/`, et que la configuration et la clé SSH de Borgmatic sont prêtes (voir [borgmatic/README.md](./borgmatic/README.md)).
+
+### Installation du timer systemd sur l'hôte
+
+Créer les liens symboliques vers les unités globales :
+
+```sh
+sudo ln -s /home/admin/docker/shared/systemd/docker-stacks-backup.service /etc/systemd/system/docker-stacks-backup.service
+sudo ln -s /home/admin/docker/shared/systemd/docker-stacks-backup.timer /etc/systemd/system/docker-stacks-backup.timer
+sudo systemctl daemon-reload
+sudo systemctl enable --now docker-stacks-backup.timer
+```
+
+Le timer rattrape une exécution manquée après le redémarrage de l'hôte. Pour lancer immédiatement toute la séquence, démarrer le service ; pour suivre son état et ses journaux :
+
+```sh
+sudo systemctl start docker-stacks-backup.service
+sudo systemctl status docker-stacks-backup.timer
+sudo journalctl -u docker-stacks-backup.service
+```
+
+Adapter les chemins `/home/admin/docker/` dans l'unité `.service` si le dépôt est installé ailleurs. Le service attend `docker.service` et utilise un verrou pour éviter deux exécutions concurrentes.
 
 ## Notes divers
 

@@ -4,8 +4,11 @@
 !**/backup/.gitkeep
 **/data/*
 !**/data/.gitkeep
+**/ssh/*
+!**/ssh/.gitkeep
 **/storage/*
 !**/storage/.gitkeep
 .htpasswd
 archives/**/database/initdb.d/*.sql
 **/gogs/app.ini
+**/borgmatic/**/config.yml
