@@ -51,6 +51,7 @@ volumes:
   certs:
 
 networks:
-  nginx-proxy:
+  default:
+    name: nginx-proxy
     external: true
 
