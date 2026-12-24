@@ -1,6 +1,6 @@
 services:
   nginx-proxy:
-    image: nginxproxy/nginx-proxy:1.11.6
+    image: nginxproxy/nginx-proxy:1.11.9
     # https://hub.docker.com/r/nginxproxy/nginx-proxy/
     container_name: nginx-proxy
     restart: unless-stopped
@@ -22,7 +22,7 @@ services:
         max-file: "10"
 
   nginx-proxy-letsencrypt:
-    image: nginxproxy/acme-companion:2.8.2
+    image: nginxproxy/acme-companion:2.8.3
     # https://hub.docker.com/r/nginxproxy/acme-companion
     container_name: nginx-proxy-letsencrypt
     depends_on:
