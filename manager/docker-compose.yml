@@ -1,6 +1,6 @@
 services:
   manager-portainer:
-    image: portainer/portainer-ce:2.45.3
+    image: portainer/portainer-ce:2.45.6
     # https://hub.docker.com/r/portainer/portainer-ce
     container_name: manager-portainer
     restart: unless-stopped
