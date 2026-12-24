@@ -18,15 +18,15 @@ Ce dépot contient les scripts Docker pour installer et administrer les services
 Pour synchroniser ces fichiers avec le serveur utiliser `rsync` :
 
 ```shell
-rsync -av --delete-excluded \
+rsync -avc \
   --exclude='/.git' \
   --exclude='/.gitignore' \
   --exclude='/.gitkeep' \
   --exclude='/.editorconfig' \
-  --filter='P /data/***' \
-  --filter='P /backup/***' \
-  --exclude='/data/*' \
-  --exclude='/backup/*' \
+  --filter='P **/data/***' \
+  --filter='P **/backup/***' \
+  --exclude='**/data/*' \
+  --exclude='**/backup/*' \
   ./ \
   admin@<serveur-name>:/home/admin/docker/
  ```
