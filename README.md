@@ -23,11 +23,15 @@ rsync -av --delete-excluded \
   --exclude='/.gitignore' \
   --exclude='/.gitkeep' \
   --exclude='/.editorconfig' \
-  --exclude='/data' \
-  --exclude='/backup' \
+  --filter='P /data/***' \
+  --filter='P /backup/***' \
+  --exclude='/data/*' \
+  --exclude='/backup/*' \
   ./ \
   admin@<serveur-name>:/home/admin/docker/
  ```
+
+Si `data/` et `backup/` existent localement, leurs dossiers sont créés sur le serveur, mais leur contenu est exclu et protégé contre la suppression par `--delete-excluded`.
 
 ### Étapes
 
