@@ -1,7 +1,7 @@
 services:
 
   clapas-webserver:
-    image: nginx:1.30.6-trixie
+    image: nginx:1.30.9-trixie
     # https://hub.docker.com/_/nginx
     container_name: clapas-webserver
     restart: unless-stopped
