@@ -20,6 +20,8 @@ services:
 
 volumes:
   portainer-storage:
+    external: true
+    name: manager_portainer-storage
 
 networks:
   default:
