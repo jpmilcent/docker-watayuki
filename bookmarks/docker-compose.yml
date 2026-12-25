@@ -1,7 +1,7 @@
 services:
 
   bookmarks-shaarli:
-    image: shaarli/shaarli:v0.16.10
+    image: shaarli/shaarli:v0.17.0
     # https://hub.docker.com/r/shaarli/shaarli/tags
     container_name: bookmarks-shaarli
     restart: unless-stopped
@@ -16,7 +16,11 @@ services:
 
 volumes:
   cache-shaarli-storage:
+    external: true
+    name: bookmarks_cache-shaarli-storage
   data-shaarli-storage:
+    external: true
+    name: bookmarks_data-shaarli-storage
 
 networks:
   default:
