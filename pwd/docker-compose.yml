@@ -1,8 +1,8 @@
 services:
 
   pwd-clapas-passbolt:
-    image: passbolt/passbolt:5.17.0-1-ce
-    # https://hub.docker.com/r/passbolt/passbolt
+    image: passbolt/passbolt:5.19.0-1-ce
+    # https://hub.docker.com/r/passbolt/passbolt/tags
     container_name: pwd-clapas-passbolt
     restart: always
     expose:
@@ -27,8 +27,8 @@ services:
     command: ["/docker-entrypoint.sh"]
 
   pwd-clapas-database:
-    image: mariadb:11.8.9
-    # https://hub.docker.com/_/mariadb
+    image: mariadb:11.8.10
+    # https://hub.docker.com/_/mariadb/tags
     container_name: pwd-clapas-database
     restart: unless-stopped
     networks:
@@ -42,9 +42,18 @@ services:
 
 volumes:
   database-storage:
+    name: pwd_database-storage
+    external: true
   gpg-storage:
+    name: pwd_gpg-storage
+    external: true
   images-storage:
+    name: pwd_images-storage
+    external: true
   jwt-storage:
+    name: pwd_jwt-storage
+    external: true
+
 
 networks:
   nginx-proxy:
