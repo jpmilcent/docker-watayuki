@@ -1,6 +1,6 @@
 services:
   grampsweb: &grampsweb
-    image: ghcr.io/gramps-project/grampsweb:25.12.0
+    image: ghcr.io/gramps-project/grampsweb:26.12.1
     # Last functional version : 25.12.0
     # Last tested version : 26.10.2
     # https://github.com/gramps-project/gramps-web/pkgs/container/grampsweb
@@ -29,18 +29,30 @@ services:
     command: celery -A gramps_webapi.celery worker --loglevel=INFO --concurrency=2
 
   redis:
-    image: docker.io/library/redis:8.10.2-alpine
-    # https://hub.docker.com/_/redis/
+    image: docker.io/library/redis:8.12.2-alpine
+    # https://hub.docker.com/_/redis/tags
     container_name: gramps-redis
     restart: always
 
 volumes:
   cache-gramps-storage:
+    name: gramps_cache-gramps-storage
+    external: true
   index-gramps-storage:
+    name: gramps_index-gramps-storage
+    external: true
   secret-gramps-storage:
+    name: gramps_secret-gramps-storage
+    external: true
   thumb-cache-gramps-storage:
+    name: gramps_thumb-cache-gramps-storage
+    external: true
   tmp-gramps-storage:
+    name: gramps_tmp-gramps-storage
+    external: true
   users-gramps-storage:
+    name: gramps_users-gramps-storage
+    external: true
 
 networks:
   default:
