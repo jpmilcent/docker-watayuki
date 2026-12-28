@@ -20,7 +20,7 @@ volumes:
     name: wallabag_data-storage
     external: true
   images-storage:
-    name: wallabag_data-storage
+    name: wallabag_images-storage
     external: true
 
 networks:
