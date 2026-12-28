@@ -54,7 +54,6 @@ volumes:
   gitea-storage:
     name: gitea-storage
     external: true
-    driver: local
 
 networks:
   default:
