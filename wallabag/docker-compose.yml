@@ -1,7 +1,7 @@
 services:
 
   wallabag:
-    image: wallabag/wallabag:2.6.14.1
+    image: wallabag/wallabag:2.6.19
     # https://hub.docker.com/r/wallabag/wallabag/tags
     container_name: wallabag
     restart: unless-stopped
@@ -12,12 +12,16 @@ services:
       LETSENCRYPT_HOST: wallabag.clapas.org
       SYMFONY__ENV__DOMAIN_NAME: "https://wallabag.clapas.org"
     volumes:
-      - data-wallabag-storage:/var/www/wallabag/data
-      - images-wallabag-storage:/var/www/wallabag/web/assets/images
+      - data-storage:/var/www/wallabag/data
+      - images-storage:/var/www/wallabag/web/assets/images
 
 volumes:
-  data-wallabag-storage:
-  images-wallabag-storage:
+  data-storage:
+    name: wallabag_data-storage
+    external: true
+  images-storage:
+    name: wallabag_data-storage
+    external: true
 
 networks:
   default:
