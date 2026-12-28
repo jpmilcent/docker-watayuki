@@ -19,7 +19,7 @@ services:
       - ./nginx/app.conf:/etc/nginx/conf.d/default.conf:ro
 
   git-gitea:
-    image: docker.gitea.com/gitea:28.5.0
+    image: docker.gitea.com/gitea:29.0.0
     # https://hub.docker.com/r/gitea/gitea/tags
     container_name: git-gitea
     restart: always
@@ -53,6 +53,7 @@ services:
 volumes:
   gitea-storage:
     name: gitea-storage
+    external: true
     driver: local
 
 networks:
