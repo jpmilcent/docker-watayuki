@@ -1,8 +1,8 @@
 services:
 
   memos-clapas-webserver:
-    image: nginx:1.30.6
-    # https://hub.docker.com/_/nginx
+    image: nginx:1.30.9
+    # https://hub.docker.com/_/nginx/tags
     container_name: memos-clapas-webserver
     restart: unless-stopped
     expose:
@@ -10,12 +10,13 @@ services:
     depends_on:
       - memos-clapas-dokuwiki
     environment:
+      TZ: ${TZ:-Europe/Paris}
       VIRTUAL_HOST: memos.clapas.org
       LETSENCRYPT_HOST: memos.clapas.org
     volumes:
       - ./nginx/app.conf:/etc/nginx/conf.d/default.conf:ro
       # Uniquement les assets statiques nécessaires, tous en lecture seule (:ro)
-      - dokuwiki-storage:/var/www/html:ro
+      - root-dokuwiki-storage:/var/www/html:ro
       - plugins-dokuwiki-storage:/var/www/html/lib/plugins/:ro
       - tpl-dokuwiki-storage:/var/www/html/lib/tpl/:ro
 
@@ -32,25 +33,36 @@ services:
     expose:
       - 9000
     environment:
-      - SMTP_HOST=ssl0.ovh.net
-      - SMTP_PORT=587
-      - SMTP_AUTH=login
-      - SMTP_USER=${MSMTP_USER}
-      - SMTP_PASSWORD=${MSMTP_PASSWORD}
-      - SMTP_FROM=${MSMTP_USER}
+      TZ: ${TZ:-Europe/Paris}
+      SMTP_HOST: ${MSMTP_HOST:-ssl0.ovh.net}
+      SMTP_PORT: ${MSMTP_PORT:-587}
+      SMTP_AUTH: ${MSMTP_AUTH:-login}
+      SMTP_USER: ${MSMTP_USER}
+      SMTP_PASSWORD: ${MSMTP_PASSWORD}
+      SMTP_FROM: ${MSMTP_FROM}
     volumes:
-      - dokuwiki-storage:/var/www/html
+      - root-dokuwiki-storage:/var/www/html
       - data-dokuwiki-storage:/var/www/html/data
       - plugins-dokuwiki-storage:/var/www/html/lib/plugins/
       - conf-dokuwiki-storage:/var/www/html/conf
       - tpl-dokuwiki-storage:/var/www/html/lib/tpl/
 
 volumes:
-  dokuwiki-storage:
+  root-dokuwiki-storage:
+    name: memos_root-dokuwiki-storage
+    external: true
   data-dokuwiki-storage:
+    name: memos_data-dokuwiki-storage
+    external: true
   plugins-dokuwiki-storage:
+    name: memos_plugins-dokuwiki-storage
+    external: true
   conf-dokuwiki-storage:
+    name: memos_conf-dokuwiki-storage
+    external: true
   tpl-dokuwiki-storage:
+    name: memos_tpl-dokuwiki-storage
+    external: true
 
 networks:
   default:

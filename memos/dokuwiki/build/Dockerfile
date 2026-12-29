@@ -1,4 +1,5 @@
-FROM php:8.5.12-fpm-trixie
+FROM php:8.5.14-fpm-trixie
+# https://hub.docker.com/_/php/tags
 
 LABEL author="Jean-Pascal MILCENT" \
   version="5" \
