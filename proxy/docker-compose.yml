@@ -4,9 +4,11 @@ services:
     # https://hub.docker.com/r/nginxproxy/nginx-proxy/
     container_name: nginx-proxy
     restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
+    # WARNING: don't use ports because we use "network_mode: host" to get real IP in Nginx access log
+    #ports:
+    #  - "80:80"
+    #  - "443:443"
+    network_mode: "host"
     volumes:
       - conf:/etc/nginx/conf.d
       - vhost:/etc/nginx/vhost.d
@@ -14,6 +16,7 @@ services:
       - dhparam:/etc/nginx/dhparam
       - certs:/etc/nginx/certs:ro
       - /var/run/docker.sock:/tmp/docker.sock:ro
+      - /var/log/nginx/:/var/log/nginx/
       - ./uploadsize.conf:/etc/nginx/conf.d/uploadsize.conf
     logging:
       driver: json-file
