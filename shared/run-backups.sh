@@ -75,7 +75,7 @@ else
   printf '[INFO] Au moins une sauvegarde de stack a réussi ; lancement de Borgmatic malgré les échecs\n'
 fi
 cd -- "$DOCKER_ROOT/borgmatic"
-if /usr/bin/docker compose run --rm -T borgmatic -v --syslog; then
+if /usr/bin/docker compose run --rm -T borgmatic --verbosity 1 --syslog; then
   borgmatic_status=0
 else
   borgmatic_status=$?
