@@ -14,6 +14,7 @@ fi
 shopt -s nullglob
 stack_directories=("$DOCKER_ROOT"/*/)
 backup_count=0
+successful_stacks=0
 failed_stacks=()
 
 for stack_directory in "${stack_directories[@]}"; do
@@ -34,6 +35,7 @@ for stack_directory in "${stack_directories[@]}"; do
 
   if (cd -- "$stack_directory" && /usr/bin/bash "$backup_script"); then
     printf '[SUCCÈS] Sauvegarde de la stack %s terminée\n' "$stack_name"
+    ((successful_stacks += 1))
   else
     status=$?
     printf '[ERREUR] Échec de la stack %s (code %s)\n' "$stack_name" "$status" >&2
@@ -50,10 +52,36 @@ fi
 if ((${#failed_stacks[@]} > 0)); then
   printf '[ERREUR] Échec(s) de sauvegarde :\n' >&2
   printf '  - %s\n' "${failed_stacks[@]}" >&2
-  printf '[ERREUR] Borgmatic ne sera pas lancé.\n' >&2
-  exit 1
+
+  if command -v mail >/dev/null 2>&1; then
+    if ! printf 'Échec(s) de sauvegarde des stacks Docker :\n\n%s\n' \
+      "$(printf '  - %s\n' "${failed_stacks[@]}")" |
+      mail -s 'Échec des sauvegardes de stacks Docker' root; then
+      printf '[ERREUR] Impossible d’envoyer le rapport à root avec mail.\n' >&2
+    fi
+  else
+    printf '[ERREUR] Commande mail introuvable : impossible d’envoyer le rapport à root.\n' >&2
+  fi
+
+  if ((successful_stacks == 0)); then
+    printf '[ERREUR] Aucune sauvegarde de stack n’a réussi ; Borgmatic ne sera pas lancé.\n' >&2
+    exit 1
+  fi
 fi
 
-printf '[INFO] Toutes les sauvegardes de stack sont terminées ; lancement de Borgmatic\n'
+if ((${#failed_stacks[@]} == 0)); then
+  printf '[INFO] Toutes les sauvegardes de stack sont terminées ; lancement de Borgmatic\n'
+else
+  printf '[INFO] Au moins une sauvegarde de stack a réussi ; lancement de Borgmatic malgré les échecs\n'
+fi
 cd -- "$DOCKER_ROOT/borgmatic"
-exec /usr/bin/docker compose run --rm -T borgmatic -v --syslog
+if /usr/bin/docker compose run --rm -T borgmatic -v --syslog; then
+  borgmatic_status=0
+else
+  borgmatic_status=$?
+fi
+
+if ((${#failed_stacks[@]} > 0)); then
+  exit 1
+fi
+exit "$borgmatic_status"
