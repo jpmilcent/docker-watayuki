@@ -9,6 +9,9 @@ services:
     #  - "80:80"
     #  - "443:443"
     network_mode: "host"
+    # Keep the Combined fields first so standard Fail2ban nginx filters can parse the client IP.
+    environment:
+      LOG_FORMAT: "${LOG_FORMAT:?Copy proxy/.env.sample to proxy/.env before starting the stack}"
     volumes:
       - conf:/etc/nginx/conf.d
       - vhost:/etc/nginx/vhost.d
