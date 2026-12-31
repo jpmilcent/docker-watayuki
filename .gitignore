@@ -11,4 +11,4 @@
 .htpasswd
 archives/**/database/initdb.d/*.sql
 **/gogs/app.ini
-**/borgmatic/**/config.yml
+**/borgmatic/**/config.yaml
