@@ -4,6 +4,8 @@
 !**/backup/.gitkeep
 **/data/*
 !**/data/.gitkeep
+**/secrets/*
+!**/secrets/.gitkeep
 **/ssh/*
 !**/ssh/.gitkeep
 **/storage/*
