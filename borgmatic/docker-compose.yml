@@ -16,6 +16,7 @@ services:
     volumes:
       - ./config:/etc/borgmatic
       - ./ssh:/root/.ssh:ro
+      - ./secrets/storagebox_borg_passphrase:/run/secrets/storagebox_borg_passphrase:ro
       # Montez ici les dossiers de l'hôte que vous souhaitez sauvegarder
       - /etc:/mnt/source/etc:ro
       - /home/admin:/mnt/source/home/admin:ro
