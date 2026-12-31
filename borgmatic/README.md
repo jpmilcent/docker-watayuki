@@ -7,7 +7,7 @@ Ici nous utilisons Borgmatic pour sauvegarder les données du serveur hôte vers
 ## Pré-requis
 
 ### Configuration de Borgmatic
-Afin de l'utiliser, vous devez d'abord configurer les paramètres de sauvegarde dans le fichier `config/config.yaml`. À créer à partir du fichier `config/config.sample.yml`. Ce fichier contient les informations nécessaires pour définir les sources de sauvegarde, les destinations et les options de compression.
+Afin de l'utiliser, vous devez d'abord configurer les paramètres de sauvegarde dans le fichier `config/config.yaml`. À créer à partir du fichier `config/config.sample.yaml`. Ce fichier contient les informations nécessaires pour définir les sources de sauvegarde, les destinations et les options de compression.
 
 ### Configuration de la clé SSH
 Il est nécessaire de créer une clé SSH pour l'accès au serveur de sauvegarde. Elle doit être placée dans le dossier `ssh/` de la stack. Vous pouvez le faire en utilisant les commandes suivantes :

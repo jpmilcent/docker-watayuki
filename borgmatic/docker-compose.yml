@@ -6,6 +6,11 @@ services:
     image: borgmatic-debian13:local
     container_name: borgmatic-watayuki
     restart: "no"
+    command:
+      - --verbosity
+      - "1"
+      - --syslog-verbosity
+      - "1"
     environment:
       - TZ=Europe/Paris
     volumes:
