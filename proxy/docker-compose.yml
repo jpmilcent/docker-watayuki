@@ -27,7 +27,14 @@ services:
       - ./conf.d/rate-limit.conf:/etc/nginx/conf.d/rate-limit.conf:ro
       - ./snippets/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
       # Include targeted only on specific domains (optional)
+      - ./vhost.d/bookmarks.clapas.org:/etc/nginx/vhost.d/bookmarks.clapas.org:ro
+      - ./vhost.d/genea.clapas.org:/etc/nginx/vhost.d/genea.clapas.org:ro
+      - ./vhost.d/gitea.clapas.org:/etc/nginx/vhost.d/gitea.clapas.org:ro
+      - ./vhost.d/gramps.clapas.org:/etc/nginx/vhost.d/gramps.clapas.org:ro
+      - ./vhost.d/manager.clapas.org:/etc/nginx/vhost.d/manager.clapas.org:ro
       - ./vhost.d/memos.clapas.org:/etc/nginx/vhost.d/memos.clapas.org:ro
+      - ./vhost.d/pwd.clapas.org:/etc/nginx/vhost.d/pwd.clapas.org:ro
+      - ./vhost.d/wallabag.clapas.org:/etc/nginx/vhost.d/wallabag.clapas.org:ro
     logging:
       driver: json-file
       options:
