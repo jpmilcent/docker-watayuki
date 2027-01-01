@@ -1,14 +1,14 @@
 services:
   nginx-proxy:
     image: nginxproxy/nginx-proxy:1.11.9
-    # https://hub.docker.com/r/nginxproxy/nginx-proxy/
+    # https://hub.docker.com/r/nginxproxy/nginx-proxy/tags
     container_name: nginx-proxy
     restart: unless-stopped
-    # WARNING: don't use ports because we use "network_mode: host" to get real IP in Nginx access log
-    #ports:
-    #  - "80:80"
-    #  - "443:443"
-    network_mode: "host"
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - default
     # Keep the Combined fields first so standard Fail2ban nginx filters can parse the client IP.
     environment:
       LOG_FORMAT: "${LOG_FORMAT:?Copy proxy/.env.sample to proxy/.env before starting the stack}"
@@ -22,7 +22,11 @@ services:
       - certs:/etc/nginx/certs:ro
       - /var/run/docker.sock:/tmp/docker.sock:ro
       - /var/log/nginx/:/var/log/nginx/
-      - ./uploadsize.conf:/etc/nginx/conf.d/uploadsize.conf
+      - ./conf.d/uploadsize.conf:/etc/nginx/conf.d/uploadsize.conf:ro
+      - ./conf.d/rate-limit.conf:/etc/nginx/conf.d/rate-limit.conf:ro
+      - ./snippets/security-headers.conf:/etc/nginx/snippets/security-headers.conf:ro
+      # Include targeted only on specific domains (optional)
+      - ./vhost.d/memos.clapas.org:/etc/nginx/vhost.d/memos.clapas.org:ro
     logging:
       driver: json-file
       options:
@@ -31,7 +35,7 @@ services:
 
   nginx-proxy-letsencrypt:
     image: nginxproxy/acme-companion:2.8.3
-    # https://hub.docker.com/r/nginxproxy/acme-companion
+    # https://hub.docker.com/r/nginxproxy/acme-companion/tags
     container_name: nginx-proxy-letsencrypt
     depends_on:
       - nginx-proxy
