@@ -11,7 +11,7 @@ services:
       - default
     # Keep the Combined fields first so standard Fail2ban nginx filters can parse the client IP.
     environment:
-      ENABLE_IPV6: "${ENABLE_IPV6:-true}
+      ENABLE_IPV6: "${ENABLE_IPV6:-true}"
       LOG_FORMAT: "${LOG_FORMAT:?Copy proxy/.env.sample to proxy/.env before starting the stack}"
       TRUST_DOWNSTREAM_PROXY: "${TRUST_DOWNSTREAM_PROXY:-false}"
       TZ: "${TZ:-Europe/Paris}"
