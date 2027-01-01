@@ -40,7 +40,7 @@ Si `data/` et `backup/` existent localement, leurs dossiers sont créés sur le 
 
 ## Sauvegardes automatisées
 
-Les scripts `backup.sh` des stacks produisent des sauvegardes locales de leurs données. Le lanceur `shared/run-backups.sh` recherche ces scripts dans les dossiers de premier niveau de `/home/admin/docker/`, à l'exception de `shared/` et `archives/`, puis les exécute séquentiellement. Si un script échoue, les autres sont tout de même tentés et un rapport est envoyé à `root`. Borgmatic est lancé si au moins une sauvegarde de stack a réussi ; si toutes échouent, il n'est pas lancé. Dans tous les cas, l'unité systemd termine en échec dès qu'une stack échoue.
+Les scripts `backup.sh` des stacks produisent des sauvegardes locales de leurs données. Le lanceur `shared/run-backups.sh` recherche ces scripts dans les dossiers de premier niveau de `/home/admin/docker/`, à l'exception de `shared/` et `archives/`, puis les exécute séquentiellement. Si un script échoue, les autres sont tout de même tentés et un rapport au format UTF-8, incluant les journaux des stacks en échec, est envoyé à `root`. Borgmatic est lancé si au moins une sauvegarde de stack a réussi ; si toutes échouent, il n'est pas lancé. Dans tous les cas, l'unité systemd termine en échec dès qu'une stack échoue.
 
 Pour lancer uniquement Borgmatic, sans réexécuter les sauvegardes des stacks, utiliser l'option `--borgmatic-only` :
 

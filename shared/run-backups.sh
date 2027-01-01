@@ -9,7 +9,9 @@ DOCKER_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 backup_count=0
 successful_stacks=0
 failed_stacks=()
+failed_stack_logs=()
 borgmatic_only=0
+backup_log_dir=""
 
 function showUsage() {
   cat <<EOF
@@ -41,15 +43,32 @@ function parseArguments() {
   done
 }
 
+function cleanupBackupLogs() {
+  if [[ -n "$backup_log_dir" && -d "$backup_log_dir" ]]; then
+    rm -rf -- "$backup_log_dir" || {
+      printf '[ERREUR] Impossible de supprimer les journaux temporaires : %s\n' \
+        "$backup_log_dir" >&2
+    }
+  fi
+}
+
+trap cleanupBackupLogs EXIT
+
 function runStackBackups() {
   local stack_directory
   local stack_name
   local backup_script
+  local stack_log
   local status
   local -a stack_directories
 
   if [[ ! -d "$DOCKER_ROOT" ]]; then
     printf '[ERREUR] Répertoire des stacks introuvable : %s\n' "$DOCKER_ROOT" >&2
+    return 1
+  fi
+
+  if ! backup_log_dir=$(mktemp -d); then
+    printf '[ERREUR] Impossible de créer le répertoire temporaire des journaux.\n' >&2
     return 1
   fi
 
@@ -71,14 +90,16 @@ function runStackBackups() {
 
     ((backup_count += 1))
     printf '[INFO] Lancement de la sauvegarde de la stack %s\n' "$stack_name"
+    stack_log="${backup_log_dir}/${stack_name}.log"
 
-    if (cd -- "$stack_directory" && /usr/bin/bash "$backup_script"); then
+    if (cd -- "$stack_directory" && /usr/bin/bash "$backup_script") 2>&1 | tee "$stack_log"; then
       printf '[SUCCÈS] Sauvegarde de la stack %s terminée\n' "$stack_name"
       ((successful_stacks += 1))
     else
       status=$?
       printf '[ERREUR] Échec de la stack %s (code %s)\n' "$stack_name" "$status" >&2
       failed_stacks+=("$stack_name (code $status)")
+      failed_stack_logs+=("$stack_log")
     fi
   done
 
@@ -90,14 +111,28 @@ function runStackBackups() {
 }
 
 function sendFailureReport() {
+  local i
+
   if ! command -v mail >/dev/null 2>&1; then
     return 1
   fi
 
   {
-    printf 'Échec(s) de sauvegarde des stacks Docker :\n\n'
-    printf '  - %s\n' "${failed_stacks[@]}"
-  } | mail -s 'Échec des sauvegardes de stacks Docker' root
+    printf 'To: root\n'
+    printf 'Subject: Docker stack backup failures\n'
+    printf 'MIME-Version: 1.0\n'
+    printf 'Content-Type: text/plain; charset=UTF-8\n'
+    printf 'Content-Transfer-Encoding: base64\n\n'
+    {
+      printf 'Échec(s) de sauvegarde des stacks Docker :\n\n'
+      for ((i = 0; i < ${#failed_stacks[@]}; i++)); do
+        printf '  - %s\n\n' "${failed_stacks[i]}"
+        printf '%s\n' "----- Journal de ${failed_stacks[i]} -----"
+        sed -E 's/\x1B\[[0-9;]*m//g' < "${failed_stack_logs[i]}"
+        printf '\n'
+      done
+    } | base64
+  } | mail -t
 }
 
 function runBorgmatic() {
