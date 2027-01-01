@@ -9,6 +9,7 @@ source "${SCRIPT_DIR}/../shared/backup.lib.sh"
 function main() {
   local certs_volume
   local vhost_volume
+  local acme_volume
 
   initBackupScript "${SCRIPT_DIR}/${0##*/}"
   parseBackupArgs "$@"
@@ -16,29 +17,32 @@ function main() {
   registerBackupTraps
   logInfo "Script ${SCRIPT_NAME} started at ${STARTED_AT}"
 
-  certs_volume=$(getProxyVolumeName /etc/nginx/certs)
-  vhost_volume=$(getProxyVolumeName /etc/nginx/vhost.d)
+  certs_volume=$(getContainerVolumeName nginx-proxy /etc/nginx/certs)
+  vhost_volume=$(getContainerVolumeName nginx-proxy /etc/nginx/vhost.d)
+  acme_volume=$(getContainerVolumeName nginx-proxy-letsencrypt /etc/acme.sh)
 
   createDailyBackup certs "$certs_volume"
   createDailyBackup vhost "$vhost_volume"
+  createDailyBackup acme "$acme_volume"
   removeOldBackups "*_${STACK}_*_backup.tar.gz" "Proxy"
 
   return 0
 }
 
-function getProxyVolumeName() {
-  checkArgumentCount "${FUNCNAME[0]}" 1 "$#" || return 2
-  local mount_path="$1"
+function getContainerVolumeName() {
+  checkArgumentCount "${FUNCNAME[0]}" 2 "$#" || return 2
+  local container_name="$1"
+  local mount_path="$2"
   local format='{{range .Mounts}}{{if eq .Destination "%s"}}{{.Name}}{{end}}{{end}}'
   local volume_name
 
   printf -v format "$format" "$mount_path"
-  if ! volume_name=$(docker inspect --format "$format" nginx-proxy); then
-    logError "Unable to inspect nginx-proxy to find the volume mounted at ${mount_path}."
+  if ! volume_name=$(docker inspect --format "$format" "$container_name"); then
+    logError "Unable to inspect ${container_name} to find the volume mounted at ${mount_path}."
     return 1
   fi
   if [[ -z "$volume_name" ]]; then
-    logError "No Docker volume found at ${mount_path} on nginx-proxy."
+    logError "No Docker volume found at ${mount_path} on ${container_name}."
     return 1
   fi
 
