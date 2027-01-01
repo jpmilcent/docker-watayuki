@@ -8,6 +8,8 @@ source_directories:
   - /mnt/source/var/backups/aide/
   - /mnt/source/var/backups/pkg-list
 
+archive_name_format: "watayuki-{now}"
+
 # Adresse du dépôt Borg sur la Storage Box Hetzner (port 23 obligatoire)
 repositories:
   - path: ssh://uXXXXXX-sub3@uXXXXXX-sub3.your-storagebox.de:23/./repo

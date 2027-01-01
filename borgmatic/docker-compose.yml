@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     image: borgmatic-debian13:local
     container_name: borgmatic-watayuki
+    hostname: watayuki
     restart: "no"
     command:
       - --verbosity
