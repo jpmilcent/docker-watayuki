@@ -13,6 +13,7 @@ services:
     environment:
       LOG_FORMAT: "${LOG_FORMAT:?Copy proxy/.env.sample to proxy/.env before starting the stack}"
       TRUST_DOWNSTREAM_PROXY: "${TRUST_DOWNSTREAM_PROXY:-false}"
+      TZ: "${TZ:-Europe/Paris}"
     volumes:
       - conf:/etc/nginx/conf.d
       - vhost:/etc/nginx/vhost.d
@@ -43,6 +44,7 @@ services:
     environment:
       DEFAULT_EMAIL: jpm@clapas.org
       NGINX_PROXY_CONTAINER: nginx-proxy
+      TZ: "${TZ:-Europe/Paris}"
     volumes:
       - vhost:/etc/nginx/vhost.d
       - html:/usr/share/nginx/html
